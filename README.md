@@ -2,6 +2,12 @@
 
 Веб-приложение принимает фотографию, находит яблоки с помощью ONNX-модели YOLO26n и сортирует их по видимому размеру ограничивающей рамки.
 
+## Публичная версия
+
+- Сайт: https://apple-size-sorter.onrender.com/
+- Репозиторий: https://github.com/meanky/apple-size-sorter
+- Документация API: https://apple-size-sorter.onrender.com/docs
+
 ## Состав
 
 - `server/main.py` — FastAPI, маршруты, проверка входного файла.
