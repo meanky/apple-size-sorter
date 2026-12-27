@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Находит яблоки на фотографии, измеряет их видимые размеры и сортирует от крупных к мелким.">
+  <title>Яблоки по размеру — анализ фотографии</title>
+  <link rel="stylesheet" href="/src/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="#top" aria-label="Яблоки по размеру — наверх">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M17 9c-1-4 2-6 5-7 0 4-2 6-5 7Z"/><path d="M16 11c-8-5-14 2-11 11 3 9 8 8 11 5 3 3 8 4 11-5 3-9-3-16-11-11Z"/></svg>
+      <span>Яблоки по размеру</span>
+    </a>
+    <nav aria-label="Основная навигация">
+      <a href="#how-it-works">Как это работает</a>
+      <a href="/docs" target="_blank" rel="noopener">API</a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section class="intro">
+      <div>
+        <p class="section-label">Компьютерное зрение · YOLO26</p>
+        <h1>От крупного<br>к мелкому.</h1>
+      </div>
+      <p class="intro-text">Загрузите фотографию яблок. Модель найдёт каждый плод, определит размеры его рамки и расположит результаты по убыванию размера.</p>
+    </section>
+
+    <section class="workspace" aria-labelledby="analysis-title">
+      <div class="controls">
+        <div class="section-heading">
+          <span class="step">01</span>
+          <h2 id="analysis-title">Фотография</h2>
+        </div>
+
+        <div class="dropzone" id="dropzone">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0L7 9m5-5 5 5M5 14v5h14v-5"/></svg>
+          <strong>Перетащите снимок сюда</strong>
+          <span>или</span>
+          <button class="button button-secondary" type="button" id="choose-file">Выбрать файл</button>
+          <small>JPEG, PNG или WebP · до 10 МБ</small>
+          <input type="file" id="file-input" accept="image/jpeg,image/png,image/webp" hidden>
+        </div>
+
+        <div class="selected-file" id="selected-file" hidden>
+          <div>
+            <strong id="file-name"></strong>
+            <span id="file-meta"></span>
+          </div>
+          <button class="icon-button" type="button" id="remove-file" aria-label="Убрать выбранный файл">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+          </button>
+        </div>
+
+        <button class="button button-primary" type="button" id="analyze" disabled>
+          <span id="analyze-label">Найти и измерить</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"/></svg>
+        </button>
+        <p class="status" id="status" role="status" aria-live="polite"></p>
+        <p class="error" id="error" role="alert" hidden></p>
+
+        <div class="model-state" id="model-state">
+          <span class="state-dot" aria-hidden="true"></span>
+          <span>Проверяем готовность модели</span>
+        </div>
+      </div>
+
+      <div class="preview-panel">
+        <div class="section-heading">
+          <span class="step">02</span>
+          <h2>Предпросмотр</h2>
+        </div>
+        <div class="image-frame" id="image-frame">
+          <div class="image-placeholder" id="image-placeholder">
+            <svg viewBox="0 0 64 64" aria-hidden="true"><rect x="6" y="10" width="52" height="44" rx="3"/><circle cx="22" cy="25" r="5"/><path d="m10 49 14-14 10 10 8-8 12 12"/></svg>
+            <p>Здесь появится выбранное фото</p>
+          </div>
+          <img id="preview-image" alt="Выбранная для анализа фотография" hidden>
+        </div>
+      </div>
+    </section>
+
+    <section class="results" id="results" aria-labelledby="results-title" hidden>
+      <div class="results-header">
+        <div class="section-heading">
+          <span class="step">03</span>
+          <h2 id="results-title">Результат</h2>
+        </div>
+        <div class="result-actions">
+          <button class="button button-secondary" type="button" id="new-photo">Новое фото</button>
+          <a class="button button-primary" id="download" download="apples-result.jpg">Скачать фото</a>
+        </div>
+      </div>
+
+      <div class="result-summary">
+        <div><strong id="apple-count">0</strong><span>яблок найдено</span></div>
+        <div><strong id="inference-time">0</strong><span>мс на инференс</span></div>
+        <div><strong id="image-size">—</strong><span>разрешение снимка</span></div>
+      </div>
+
+      <div class="annotated-wrap">
+        <img id="annotated-image" alt="Фотография с обнаруженными яблоками и их номерами">
+      </div>
+
+      <div class="table-wrap" id="table-wrap">
+        <table>
+          <caption>Яблоки, отсортированные по видимому размеру от крупного к мелкому</caption>
+          <thead><tr><th>Место</th><th>Уверенность</th><th>Ширина, px</th><th>Высота, px</th><th>Площадь, px²</th><th>Размер, px</th></tr></thead>
+          <tbody id="results-body"></tbody>
+        </table>
+      </div>
+      <p class="empty-result" id="empty-result" hidden>На этом снимке модель не обнаружила яблоки. Попробуйте фото с лучшим освещением и более крупными объектами.</p>
+    </section>
+
+    <section class="explanation" id="how-it-works" aria-labelledby="how-title">
+      <div class="section-heading">
+        <span class="step">04</span>
+        <h2 id="how-title">Что происходит со снимком</h2>
+      </div>
+      <ol class="process-list">
+        <li><span>1</span><div><strong>Подготовка</strong><p>Фото масштабируется до входа нейросети с сохранением пропорций.</p></div></li>
+        <li><span>2</span><div><strong>Детектирование</strong><p>YOLO26 находит яблоки и возвращает координаты рамок и уверенность.</p></div></li>
+        <li><span>3</span><div><strong>Сортировка</strong><p>Размер равен √(ширина × высота). Результаты идут от большего к меньшему.</p></div></li>
+      </ol>
+      <p class="note">Размеры указаны в пикселях исходного изображения. Они описывают видимый размер на снимке, а не диаметр плода в сантиметрах: на него влияют расстояние до камеры и масштаб съёмки.</p>
+    </section>
+  </main>
+
+  <footer>
+    <span>Курсовая работа · Егоренков Е. А. · ИСТ-301</span>
+    <a href="#top">Наверх ↑</a>
+  </footer>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
