@@ -4,7 +4,7 @@ from pathlib import Path
 
 from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastapi.concurrency import run_in_threadpool
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 
 from .detector import AppleDetector, InvalidImageError
@@ -34,6 +34,16 @@ app.mount("/src", StaticFiles(directory=BASE_DIR / "src"), name="static")
 @app.get("/", include_in_schema=False)
 def index():
     return FileResponse(BASE_DIR / "index.html")
+
+
+@app.get("/favicon.ico", include_in_schema=False)
+def favicon():
+    return FileResponse(BASE_DIR / "src" / "favicon.svg", media_type="image/svg+xml")
+
+
+@app.get("/robots.txt", include_in_schema=False)
+def robots():
+    return PlainTextResponse("User-agent: *\nDisallow:\n")
 
 
 @app.get("/health")

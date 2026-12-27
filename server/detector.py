@@ -49,13 +49,15 @@ class AppleDetector:
         resized_height = round(original_height * scale)
         pad_x = (self.input_width - resized_width) / 2
         pad_y = (self.input_height - resized_height) / 2
+        left = round(pad_x - 0.1)
+        top = round(pad_y - 0.1)
 
         canvas = Image.new("RGB", (self.input_width, self.input_height), (114, 114, 114))
         resized = image.resize((resized_width, resized_height), Image.Resampling.BILINEAR)
-        canvas.paste(resized, (round(pad_x), round(pad_y)))
+        canvas.paste(resized, (left, top))
         array = np.asarray(canvas, dtype=np.float32) / 255.0
         array = np.transpose(array, (2, 0, 1))[None, ...]
-        return np.ascontiguousarray(array), scale, pad_x, pad_y
+        return np.ascontiguousarray(array), scale, float(left), float(top)
 
     def _decode(self, output: np.ndarray) -> np.ndarray:
         predictions = np.squeeze(output, axis=0)
